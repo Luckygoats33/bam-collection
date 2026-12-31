@@ -365,15 +365,13 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg)
     <div style="font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--accent);font-weight:700;margin-bottom:16px">Collection Inquiry</div>
     <form id="inquiryForm" onsubmit="submitInquiry(event)">
       <input type="hidden" name="_subject" value="Collection Inquiry - OneCallToday.com">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_template" value="table">
       <input class="modal-input" name="name" type="text" placeholder="Your Name" required>
       <input class="modal-input" name="email" type="email" placeholder="Your Email" required>
       <input class="modal-input" name="offer" type="text" placeholder="Your Offer (optional)">
       <textarea class="modal-input" name="message" placeholder="Message" rows="3" style="resize:vertical"></textarea>
       <button type="submit" class="modal-submit">Send Inquiry</button>
     </form>
-    <div id="inquirySuccess" style="display:none;padding:20px;color:var(--accent);font-weight:600">Inquiry sent! We'll get back to you within 24 hours.</div>
+    <div id="inquirySuccess" style="display:none;padding:20px;color:var(--accent);font-weight:600">Your email app should open with this message ready. Press Send there to finish. If nothing opened, email will.wiedenmann@gmail.com.</div>
   </div>
 </div>
 
@@ -384,8 +382,6 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg)
     <div style="font-size:11px;text-transform:uppercase;letter-spacing:3px;color:var(--gold);font-weight:700;margin-bottom:16px">Sell Your Collection</div>
     <form id="sellForm" onsubmit="submitSell(event)">
       <input type="hidden" name="_subject" value="Sell Collection Request - OneCallToday.com">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_template" value="table">
       <input class="modal-input" name="name" type="text" placeholder="Your Name" required>
       <input class="modal-input" name="email" type="email" placeholder="Your Email" required>
       <input class="modal-input" name="collection" type="text" placeholder="What are you selling? (e.g., 50-card Luka Doncic lot)">
@@ -393,7 +389,7 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg)
       <textarea class="modal-input" name="details" placeholder="Details — card count, grades, sets, anything relevant" rows="3" style="resize:vertical"></textarea>
       <button type="submit" class="modal-submit" style="background:var(--gold)">Submit for Review</button>
     </form>
-    <div id="sellSuccess" style="display:none;padding:20px;color:var(--gold);font-weight:600">Received! We'll review and get back to you within 24 hours.</div>
+    <div id="sellSuccess" style="display:none;padding:20px;color:var(--gold);font-weight:600">Your email app should open with this message ready. Press Send there to finish. If nothing opened, email will.wiedenmann@gmail.com.</div>
   </div>
 </div>
 
@@ -424,43 +420,21 @@ function openSellForm() {
 function closeSell() { document.getElementById('sellModal').style.display = 'none'; }
 document.getElementById('sellModal').addEventListener('click', function(e) { if (e.target === this) closeSell(); });
 
-// Form submission via Formspree
-async function submitInquiry(e) {
+// Forms open the visitor's email app with the message filled in
+function mailForm(form, okId) {
+  const d = new FormData(form), skip = /^_/;
+  const body = [...d].filter(([k, v]) => !skip.test(k) && String(v).trim()).map(([k, v]) => k.replace('_', ' ') + ': ' + v).join('\r\n');
+  document.getElementById(okId).style.display = 'block';
+  location.href = 'mailto:will.wiedenmann@gmail.com?subject=' + encodeURIComponent(d.get('_subject')) + '&body=' + encodeURIComponent(body);
+}
+function submitInquiry(e) {
   e.preventDefault();
-  const btn = e.target.querySelector('button[type=submit]');
-  btn.disabled = true; btn.textContent = 'Sending...';
-  try {
-    const res = await fetch('https://formsubmit.co/ajax/will.wiedenmann@gmail.com', {
-      method: 'POST', headers: { 'Accept': 'application/json' },
-      body: new FormData(e.target)
-    });
-    if (res.ok) {
-      document.getElementById('inquiryForm').style.display = 'none';
-      document.getElementById('inquirySuccess').style.display = 'block';
-    } else throw new Error();
-  } catch {
-    btn.disabled = false; btn.textContent = 'Send Inquiry';
-    alert('Something went wrong. Please email will.wiedenmann@gmail.com directly.');
-  }
+  mailForm(e.target, 'inquirySuccess');
 }
 
-async function submitSell(e) {
+function submitSell(e) {
   e.preventDefault();
-  const btn = e.target.querySelector('button[type=submit]');
-  btn.disabled = true; btn.textContent = 'Sending...';
-  try {
-    const res = await fetch('https://formsubmit.co/ajax/will.wiedenmann@gmail.com', {
-      method: 'POST', headers: { 'Accept': 'application/json' },
-      body: new FormData(e.target)
-    });
-    if (res.ok) {
-      document.getElementById('sellForm').style.display = 'none';
-      document.getElementById('sellSuccess').style.display = 'block';
-    } else throw new Error();
-  } catch {
-    btn.disabled = false; btn.textContent = 'Submit for Review';
-    alert('Something went wrong. Please email will.wiedenmann@gmail.com directly.');
-  }
+  mailForm(e.target, 'sellSuccess');
 }
 </script>
 </body>

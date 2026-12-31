@@ -475,15 +475,13 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg)
     <div style="font-size:11px;text-transform:uppercase;letter-spacing:3px;color:#ffd700;font-weight:600;margin-bottom:16px">Collection Inquiry</div>
     <form id="inquiryForm" onsubmit="submitInquiry(event)">
       <input type="hidden" name="_subject" value="Bam Adebayo Collection Inquiry - OneCallToday.com">
-      <input type="hidden" name="_captcha" value="false">
-      <input type="hidden" name="_template" value="table">
       <input id="inqName" name="name" type="text" placeholder="Your Name" required style="width:100%;padding:10px 14px;margin-bottom:10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font-family:'Inter',sans-serif;font-size:14px;box-sizing:border-box">
       <input id="inqEmail" name="email" type="email" placeholder="Your Email" required style="width:100%;padding:10px 14px;margin-bottom:10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font-family:'Inter',sans-serif;font-size:14px;box-sizing:border-box">
       <input id="inqOffer" name="offer" type="text" placeholder="Your Offer (optional)" style="width:100%;padding:10px 14px;margin-bottom:10px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font-family:'Inter',sans-serif;font-size:14px;box-sizing:border-box">
       <textarea id="inqMsg" name="message" placeholder="Message (optional)" rows="3" style="width:100%;padding:10px 14px;margin-bottom:16px;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;font-family:'Inter',sans-serif;font-size:14px;box-sizing:border-box;resize:vertical"></textarea>
       <button type="submit" style="width:100%;padding:12px;border-radius:8px;border:none;background:#ffd700;color:#000;font-weight:700;font-size:14px;cursor:pointer;font-family:'Inter',sans-serif">Send Inquiry</button>
     </form>
-    <div id="inquirySuccess" style="display:none;padding:20px;color:#00e5a0;font-weight:600">Inquiry sent! We'll get back to you soon.</div>
+    <div id="inquirySuccess" style="display:none;padding:20px;color:#00e5a0;font-weight:600">Your email app should open with this message ready. Press Send there to finish. If nothing opened, email will.wiedenmann@gmail.com.</div>
   </div>
 </div>
 
@@ -3423,23 +3421,15 @@ function closeInquiryForm() {
   document.getElementById('inquiryOverlay').style.display = 'none';
 }
 
-async function submitInquiry(e) {
+function mailForm(form, okId) {
+  const d = new FormData(form), skip = /^_/;
+  const body = [...d].filter(([k, v]) => !skip.test(k) && String(v).trim()).map(([k, v]) => k.replace('_', ' ') + ': ' + v).join('\r\n');
+  document.getElementById(okId).style.display = 'block';
+  location.href = 'mailto:will.wiedenmann@gmail.com?subject=' + encodeURIComponent(d.get('_subject')) + '&body=' + encodeURIComponent(body);
+}
+function submitInquiry(e) {
   e.preventDefault();
-  const btn = e.target.querySelector('button[type=submit]');
-  btn.disabled = true; btn.textContent = 'Sending...';
-  try {
-    const res = await fetch('https://formsubmit.co/ajax/will.wiedenmann@gmail.com', {
-      method: 'POST', headers: { 'Accept': 'application/json' },
-      body: new FormData(e.target)
-    });
-    if (res.ok) {
-      document.getElementById('inquiryForm').style.display = 'none';
-      document.getElementById('inquirySuccess').style.display = 'block';
-    } else { throw new Error(); }
-  } catch {
-    btn.disabled = false; btn.textContent = 'Send Inquiry';
-    alert('Something went wrong. Please email will.wiedenmann@gmail.com directly.');
-  }
+  mailForm(e.target, 'inquirySuccess');
 }
 
 document.getElementById('inquiryOverlay').addEventListener('click', function(e) {
